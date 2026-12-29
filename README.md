@@ -1,4 +1,4 @@
-# AhorroPersonal
+# Vaulta
 
 Sistema web para registrar ahorros personales: cuentas de ahorro, depósitos, retiros, ingresos, pagos de servicios y metas de ahorro, con un resumen mensual por cuenta y un dashboard.
 
