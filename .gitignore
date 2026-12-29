@@ -1,0 +1,33 @@
+# ---- Secretos y entorno ----
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.pfx
+
+# ---- .NET ----
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+.vs/
+TestResults/
+*.trx
+coverage*/
+
+# ---- Angular / Node ----
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+yarn-error.log*
+
+# ---- Editores y sistema ----
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+.DS_Store
+Thumbs.db

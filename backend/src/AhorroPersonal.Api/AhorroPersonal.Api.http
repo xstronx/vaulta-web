@@ -1,0 +1,132 @@
+@Api = http://localhost:5252
+@Email = ana@correo.com
+@Password = Ahorro2026!
+
+### Estado de la API y de la base de datos
+GET {{Api}}/health
+
+### Documento OpenAPI (solo en Development)
+GET {{Api}}/openapi/v1.json
+
+### Registro
+POST {{Api}}/api/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Ana Pérez",
+  "email": "{{Email}}",
+  "password": "{{Password}}"
+}
+
+### Login (guarda el token para las siguientes peticiones)
+# @name login
+POST {{Api}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{Email}}",
+  "password": "{{Password}}"
+}
+
+### Usuario autenticado
+GET {{Api}}/api/auth/yo
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Crear una cuenta
+# @name cuenta
+POST {{Api}}/api/cuentas
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "nombre": "Ahorro principal",
+  "moneda": "BOB",
+  "saldoInicial": 500
+}
+
+### Depósito
+POST {{Api}}/api/cuentas/{{cuenta.response.body.$.id}}/movimientos
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "tipo": "Deposito",
+  "monto": 150.50,
+  "descripcion": "Ahorro de diciembre"
+}
+
+### Retiro
+POST {{Api}}/api/cuentas/{{cuenta.response.body.$.id}}/movimientos
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "tipo": "Retiro",
+  "monto": 100
+}
+
+### Movimientos de la cuenta
+GET {{Api}}/api/cuentas/{{cuenta.response.body.$.id}}/movimientos?pagina=1&tamanoPagina=20
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Categorías de pago (predefinidas y propias)
+GET {{Api}}/api/categorias?tipo=Pago
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Pago de luz (categoría predefinida "Luz")
+POST {{Api}}/api/pagos
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "cuentaId": "{{cuenta.response.body.$.id}}",
+  "categoriaId": "01940000-0000-7000-8000-000000000001",
+  "monto": 185.40,
+  "contraparte": "Empresa eléctrica",
+  "referencia": "F-000123",
+  "descripcion": "Factura de noviembre"
+}
+
+### Ingreso de sueldo (categoría predefinida "Sueldo")
+POST {{Api}}/api/ingresos
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "cuentaId": "{{cuenta.response.body.$.id}}",
+  "categoriaId": "01940000-0000-7000-8000-000000000101",
+  "monto": 4500,
+  "contraparte": "Mi empleador"
+}
+
+### Pagos de todas las cuentas
+GET {{Api}}/api/pagos?pagina=1&tamanoPagina=20
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Crear una meta vinculada a la cuenta
+POST {{Api}}/api/metas
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "cuentaId": "{{cuenta.response.body.$.id}}",
+  "nombre": "Viaje de vacaciones",
+  "montoObjetivo": 5000,
+  "fechaLimite": "2027-06-30"
+}
+
+### Metas con su progreso
+GET {{Api}}/api/metas
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Resumen mensual de la cuenta (mes actual, hora de Bolivia)
+GET {{Api}}/api/cuentas/{{cuenta.response.body.$.id}}/resumen?zona=America/La_Paz
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Resumen de un mes concreto
+GET {{Api}}/api/cuentas/{{cuenta.response.body.$.id}}/resumen?anio=2026&mes=11&zona=America/La_Paz
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Resumen general de todas las cuentas, por moneda (dashboard)
+GET {{Api}}/api/resumen?zona=America/La_Paz
+Authorization: Bearer {{login.response.body.$.token}}

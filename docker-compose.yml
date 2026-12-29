@@ -1,0 +1,41 @@
+name: ahorro-personal
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      # Solo accesible desde esta máquina (para dotnet run local, DBeaver o pgAdmin)
+      - "127.0.0.1:${POSTGRES_PUERTO:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 guarda los datos dentro de /var/lib/postgresql
+      - db-datos:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      BaseDeDatos__AplicarMigracionesAlIniciar: "true"
+      Jwt__Clave: ${JWT_CLAVE:?Falta JWT_CLAVE en .env}
+      Cors__OrigenesPermitidos__0: "http://localhost:4200"
+    ports:
+      - "${API_PUERTO:-8080}:8080"
+
+volumes:
+  db-datos:
